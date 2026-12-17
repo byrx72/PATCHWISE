@@ -5,7 +5,14 @@
 !dashboard.html
 !gate.py
 !trivy_adapter.py
+# Include the fixture directories and only the named demo files inside them.
 !examples/
-!examples/*.json
+examples/*
+!examples/after-fix.json
+!examples/main.json
+!examples/pull-request.json
+!examples/trivy-change.json
+!examples/trivy-main.json
 !demo/
+demo/*
 !demo/candidate.json

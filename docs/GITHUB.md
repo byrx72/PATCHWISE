@@ -5,7 +5,7 @@ Git records changes locally. GitHub stores a remote copy. A commit is a saved ch
 ## Option A · New repository from VS Code
 
 1. Open the extracted patchwise folder. Confirm the terminal shows gate.py in `dir` on Windows or `ls` on Fedora. Run `git --version`. If Git is missing, install it and restart VS Code.
-2. Press **Ctrl+Shift+G → Initialize Repository**. Skip initialization if this is already your local repository. In a new repository, use `git branch -M main` after the first commit if the branch is named differently.
+2. Run `git rev-parse --show-toplevel` before initializing. If Git finds an existing repository, the path should be the inner folder that contains `gate.py`. If it shows a parent folder, open the inner `patchwise` folder before using Source Control. Initialize with **Ctrl+Shift+G → Initialize Repository** only if the inner folder has no repository of its own. In a new repository, use `git branch -M main` after the first commit if the branch is named differently.
 3. If Git requests an identity, run the following **inside the initialized folder**. Replace both example values. Use your verified GitHub email or the private noreply address shown under GitHub Settings → Emails. These commands apply only to this repository.
 
 ```sh
