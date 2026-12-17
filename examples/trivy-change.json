@@ -1,0 +1,9 @@
+{
+  "SchemaVersion": 2,
+  "Results": [{
+    "Target":"package-lock.json", "Class":"lang-pkgs", "Type":"npm",
+    "Vulnerabilities":[
+      {"VulnerabilityID":"DEMO-002","PkgName":"demo-tickets","InstalledVersion":"2.0","Severity":"HIGH"}
+    ]
+  }]
+}

@@ -1,0 +1,3 @@
+# Optional read-only dashboard service. Core CLI, tests and offline HTML use Python only.
+fastapi>=0.120,<1
+uvicorn>=0.35,<1

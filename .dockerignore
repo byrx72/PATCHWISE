@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!api.py
+!dashboard.py
+!dashboard.html
+!gate.py
+!trivy_adapter.py
+!examples/
+!examples/*.json
+!demo/
+!demo/candidate.json

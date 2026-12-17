@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PATCHWISE - Debug candidate",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/gate.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--summary",
+        "examples/main.json",
+        "demo/candidate.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "scope": "university-events/demo",
+  "findings": [
+    {"target":"api/requirements.txt","ecosystem":"pip","package":"demo-calendar","version":"1.0","advisory":"DEMO-001","severity":"MEDIUM"}
+  ]
+}
