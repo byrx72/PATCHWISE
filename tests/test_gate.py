@@ -45,6 +45,16 @@ class GateTests(unittest.TestCase):
         candidate = self.report([dict(self.item, severity="CRITICAL")])
         self.assertEqual(compare(self.base, candidate)["blockers"][0]["reason"], "escalated")
 
+    def test_existing_high_to_critical_does_not_block(self):
+        baseline = self.report([dict(self.item, severity="HIGH")])
+        critical = dict(self.item, severity="CRITICAL")
+        result = compare(baseline, self.report([critical]))
+
+        self.assertEqual(result["decision"], "PASS")
+        self.assertEqual(result["blockers"], [])
+        self.assertEqual(result["new"], [])
+        self.assertEqual(result["existing"], [critical])
+
     def test_version_change_does_not_hide_existing_risk(self):
         old = self.report([dict(self.item, severity="HIGH")])
         new = self.report([dict(self.item, severity="HIGH", version="1.1")])
