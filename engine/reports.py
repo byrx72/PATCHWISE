@@ -23,11 +23,19 @@ def valid_text(value):
             and value.isprintable() and value == value.strip())
 
 
-def read_document(path):
+def read_bytes(path):
     with Path(path).open("rb") as stream:
         raw = stream.read(1_000_001)
     if len(raw) > 1_000_000:
         raise ValueError("Report exceeds the 1 MB demo limit")
+    return raw
+
+
+def read_document(path):
+    return parse_document(read_bytes(path))
+
+
+def parse_document(raw):
     return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
 
 
