@@ -1,15 +1,9 @@
 # Project overview
 
-**User** — A reviewer maintaining a university event registration service.
+PATCHWISE is a personal DevSecOps portfolio project. A reviewer needs to spot new or worsening dependency risks among duplicate rows and older findings, understand the release decision and decide what to investigate first.
 
-**Problem** — A long dependency report hides the issue introduced by a small change. Repeated rows and old findings make code review slower.
+The fictional campus event service provides a repeatable demo. A ticketing update adds two identical HIGH rows for `DEMO-002`. The reviewer sees one blocker. In the corrected example `DEMO-001` remains MEDIUM. A separate severity-change fixture shows why review priority and release policy can differ.
 
-**Goal** — Compare equivalent reports, show what changed and explain each decision. The reviewer should be able to identify the package, target and advisory without reading the full scan.
+Build practical software engineering, algorithms, security automation and CI/CD skills through small working changes. Keep the offline CLI easy to run, explain decisions with tests and record reproducible results for interviews. SQLite, the local dashboard and optional API reuse the comparison result.
 
-**Example** — A ticketing update adds DEMO-002 at HIGH severity. The developer sees one blocker, updates the dependency and compares again. An unrelated MEDIUM finding remains visible.
-
-**Scope** — Local Python comparison, synthetic fixtures, tests, a narrow Trivy importer, CI exercise, history viewer and optional local API.
-
-**Outside the starter** — Executing uploaded code, active scanning of external systems, automatic patching, production deployment and AI-generated risk scores.
-
-**Evidence of success** — Repeated inputs give repeatable results. A broken report cannot become a PASS. The demo makes the change and the remaining risk clear.
+Current limits include unverified input provenance and a narrow npm importer. Real scans of owned projects come next. Automatic patching, production deployment and machine learning remain outside the ten-day scope.

@@ -2,7 +2,7 @@
 
 Supplied reference implementation includes gate, importer, 17 tests, example inputs, SQLite history, HTML report, FastAPI endpoints, Docker definitions and a GitHub Actions workflow.
 
-Start on Day 1 of docs/PLAN.md. Use docs/EVIDENCE.md for your own results. Do not mark hosted CI, real scanner use or Docker verification complete without evidence.
+Follow docs/PLAN.md and record portfolio results in docs/EVIDENCE.md. Keep local tests, hosted CI, real scanner runs and Docker verification separate.
 
 After each session record the change, tests, remaining limitations and next task below.
 
@@ -14,3 +14,11 @@ After each session record the change, tests, remaining limitations and next task
 - Added a Git-root check to the setup guide and restricted the Docker build context to runtime files and named sample fixtures. Verified `.gitignore`, the Docker ignore matcher and the Compose configuration.
 - GitHub reports the repository as public and `main` as unprotected. Remote settings were inspected only. Docker Engine was unavailable locally. The API runtime, image build, real scans and PR red/green exercise are pending.
 - Day 02 traces `DEMO-002` through the gate and adds a test for an existing HIGH finding becoming CRITICAL under the current policy. [Day 01 evidence](../docs/EVIDENCE.md#day-01-verification)
+
+## Day 02 · 25 December 2026
+
+- Split validation, comparison, policy and ranking into `engine/`. Added validated default and strict policies, severity changes, warnings, ranked summaries and opt-in `--details` JSON. Kept the dashboard and default JSON contract intact.
+- Preserved the default focus on new severe risks. HIGH → CRITICAL remains visible and passes by default. The strict policy blocks it. Ranking stays the same. [Algorithm](../docs/ALGORITHM.md)
+- Verified 17 original tests before editing and 30 final tests on both Windows and Ubuntu under WSL. All 25 single-key transitions matched Day 01. Verified exits 0, 1 and 2, dashboard history, fictional npm import, benchmark and local workflow commands. [Day 02 evidence](../docs/EVIDENCE.md#day-02-verification)
+- Updated the Docker file selection and checked Compose configuration. A built image, hosted Day 02 checks and real scan coverage remain unverified. The priority order uses only severity and change evidence.
+- Day 03 will integrate Trivy with an owned project, compare equivalent revisions and test incomplete coverage using fictional fixtures.

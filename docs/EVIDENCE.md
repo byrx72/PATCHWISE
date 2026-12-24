@@ -1,12 +1,12 @@
 # My PATCHWISE project log
 
-Replace each pending entry with your own result. Keep secrets, personal details and raw private reports out of evidence.
+Keep secrets, personal details and raw private reports out of the portfolio.
 
 | Day | Evidence | My result |
 | --- | --- | --- |
 | 1 | First commit and green Actions link | `4d97087` on `main`. Both jobs passed. [Actions run #1](https://github.com/byrx72/PATCHWISE/actions/runs/50154806592) |
-| 2 | New boundary test and explanation | Pending |
-| 3 | Adapter error and expected block | Pending |
+| 2 | Configurable gate and priority | [30 tests passed on Windows and Ubuntu](#day-02-verification). HIGH → CRITICAL passed by default and blocked under the strict policy. |
+| 3 | Owned-project Trivy scan and coverage checks | Pending |
 | 4 | Row count before and after rerun | Pending |
 | 5 | Dashboard screenshot and UX change | Pending |
 | 6 | Health response and endpoint check | Pending |
@@ -33,9 +33,25 @@ Verified on 18 December 2026 in the inner `patchwise` directory on Windows Power
 | `.dockerignore` | Moby `patternmatcher` v0.6.0 confirmed the original directory exceptions admitted five representative extra paths. The updated rules passed 14 inclusion and 13 exclusion cases. `docker compose config --quiet` succeeded. |
 | Hosted Actions | `tests` and `demo-policy` both completed successfully for the existing push of `4d97087`. The workflow exercises committed synthetic data. [Actions run #1](https://github.com/byrx72/PATCHWISE/actions/runs/50154806592) |
 
-## What I built personally
+## Day 02 verification
 
-Day 01 changes add a Git-root check to the setup guide and tighten the Docker context allowlist. File exceptions now name the five supplied examples and the one editable candidate. New image fixtures need an explicit entry in `.dockerignore`.
+Verified locally on 25 December 2026 against the Day 01 baseline at `c791173`. All 17 original tests passed before edits. The final suite passed 30 of 30 on Windows PowerShell with Python 3.14.2 and on Ubuntu under WSL with Python 3.14.4.
+
+| Check | Observed result |
+| --- | --- |
+| Default compatibility | Compared the original and current gates for all 25 pairs of absent, LOW, MEDIUM, HIGH and CRITICAL. Results matched. Seven CLI cases had byte-identical stdout, stderr and matching exits, including a Trivy fixture and invalid input. |
+| `main` → `pull-request` | BLOCK (1). Two unique findings. One new HIGH blocker from two identical `DEMO-002` rows and one existing MEDIUM warning for `DEMO-001`. |
+| `main` → `after-fix` | PASS (0). `DEMO-001` remains. Using `pull-request` as baseline shows `DEMO-002` as no longer reported. |
+| `pull-request` → `severity-changes` | One increase and one decrease. `DEMO-002` ranked first under both policies. Default PASS (0), strict BLOCK (1) for an increase within the blocking group. |
+| Bad explicit policy | ERROR (2) on stderr with empty stdout for missing, malformed, incomplete and duplicate-field policies. |
+| Integration | Replayed the workflow commands locally on Ubuntu. Dashboard generation succeeded and the demo candidate passed. Two sample runs stayed stable on repeat import. The fictional Trivy pair blocked. The benchmark completed 30 rounds each at 100, 500 and 2,000 findings. |
+| Packaging | Compose configuration validated. A temporary copy of the 20 named runtime files generated the dashboard and ran both policy examples. Image build and container health remain unverified. |
+
+See the [algorithm walkthrough](ALGORITHM.md) for counting, policy decisions, ranking and the focused regression test. No hosted Day 02 run or live scanner result was collected.
+
+## Implementation notes
+
+Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02 added the engine, policy files and severity-change example to the allowlist. New image fixtures need an explicit entry in `.dockerignore`.
 
 ## Limitations and next steps
 
