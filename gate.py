@@ -1,90 +1,80 @@
-"""Compare two local teaching reports. No scanner or network access is needed."""
+"""Compare two local reports. No scanner or network access is needed."""
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import sys
 
-LEVELS = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
-BLOCKING = {"HIGH", "CRITICAL"}
-KEY_FIELDS = ("target", "ecosystem", "package", "advisory")
-FIELDS = {*KEY_FIELDS, "severity", "version"}
+from engine.comparison import analyze
+from engine.policy import DEFAULT_POLICY, load_policy
+from engine.prioritization import prioritize
+# Preserve the report helpers imported by earlier callers of gate.py.
+from engine.reports import KEY_FIELDS, LEVELS, load_report, normalize, read_document
+
+REASONS = {
+    "new": "new finding in blocking group",
+    "escalated": "crossed blocking threshold",
+    "increased_within_group": "severity increased within blocking group",
+}
 
 
-def unique_fields(pairs):
-    """Catch accidental repeated JSON keys before a value can be overwritten."""
-    result = {}
-    for name, value in pairs:
-        if name in result:
-            raise ValueError("Duplicate JSON field")
-        result[name] = value
-    return result
+def compare(base, candidate, policy=None):
+    """Return the original JSON structure for the dashboard and library callers."""
+    if policy is None:
+        policy = load_policy()
+    return analyze(base, candidate, policy).as_result()
 
 
-def valid_text(value):
-    return (isinstance(value, str) and 0 < len(value) <= 200
-            and value.isprintable() and value == value.strip())
+def describe(item):
+    row = item.row
+    change = item.change
+    if change in ("increased", "decreased"):
+        change += f" from {item.previous_severity}"
+    elif change == "unchanged":
+        change = "severity unchanged"
+    if item.block_reason:
+        change += " | BLOCK: " + REASONS[item.block_reason]
+    elif item.warning:
+        change += " | warning"
+    return (f"{row['severity']} {row['advisory']} {row['package']} {row['version']} "
+            f"in {row['target']} ({row['ecosystem']}) | {change}")
 
 
-def read_document(path):
-    with Path(path).open("rb") as stream:
-        raw = stream.read(1_000_001)
-    if len(raw) > 1_000_000:
-        raise ValueError("Report exceeds the 1 MB demo limit")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+def summary(analysis):
+    counts = Counter(item.change for item in analysis.findings)
+    total = len(analysis.findings)
+    absent = len(analysis.no_longer_reported)
+    blockers = sum(item.block_reason is not None for item in analysis.findings)
+    warnings = sum(item.warning for item in analysis.findings)
+    lines = [
+        "PATCHWISE SECURITY ANALYSIS",
+        f"Decision: {analysis.decision}",
+        f"Total unique candidate findings: {total}",
+        f"New: {counts['new']} | Existing: {total - counts['new']}",
+        f"  Severity increases: {counts['increased']} | Severity decreases: {counts['decreased']} "
+        f"| Unchanged severity: {counts['unchanged']}",
+        f"No longer reported: {absent}",
+        f"Policy blockers: {blockers} | Warnings: {warnings}",
+    ]
+    ranked = prioritize(analysis.findings)
+    if ranked:
+        lines.append("\nPriority findings (up to 5):")
+        for rank, item in enumerate(ranked[:5], 1):
+            lines.append(f"{rank}. {describe(item)}")
+        remaining = [item for item in ranked[5:] if item.block_reason]
+        if remaining:
+            lines.append("Other blocking findings:")
+            lines.extend("- " + describe(item) for item in remaining)
 
-
-def load_report(path):
-    return normalize(read_document(path))
-
-
-def normalize(report):
-    if not isinstance(report, dict) or set(report) != {"scope", "findings"}:
-        raise ValueError("Expected scope and findings")
-    if not valid_text(report["scope"]) or not isinstance(report["findings"], list):
-        raise ValueError("Expected a scope string and a findings list")
-    index = {}
-    for number, row in enumerate(report["findings"], 1):
-        if (not isinstance(row, dict) or set(row) != FIELDS
-                or not all(map(valid_text, row.values()))
-                or row["severity"] not in LEVELS):
-            raise ValueError(f"Invalid finding in row {number}")
-        key = tuple(row[field] for field in KEY_FIELDS)
-        if key in index and index[key] != row:
-            raise ValueError(f"Conflicting versions or severities in row {number}")
-        index[key] = row
-    return report["scope"], index
-
-
-def compare(base, candidate):
-    """A previously known advisory can cross the blocking threshold."""
-    old_scope, old = base
-    new_scope, new = candidate
-    if old_scope != new_scope:
-        raise ValueError("Reports cover different scopes")
-    added = new.keys() - old.keys()
-    removed = old.keys() - new.keys()
-    shared = old.keys() & new.keys()
-    escalated = {key for key in shared
-                 if old[key]["severity"] not in BLOCKING
-                 and new[key]["severity"] in BLOCKING}
-    blockers = {key for key in added if new[key]["severity"] in BLOCKING} | escalated
-    return {
-        "decision": "BLOCK" if blockers else "PASS",
-        "new": [new[k] for k in sorted(added)],
-        "existing": [new[k] for k in sorted(shared)],
-        "no_longer_reported": [old[k] for k in sorted(removed)],
-        "blockers": [dict(new[k], reason="new" if k in added else "escalated")
-                     for k in sorted(blockers)],
-    }
-
-
-def summary(result):
-    lines = [f"{result['decision']} | new {len(result['new'])} | existing {len(result['existing'])} "
-             f"| no longer reported {len(result['no_longer_reported'])} | blockers {len(result['blockers'])}"]
-    for row in result["blockers"]:
-        lines.append(f"  {row['severity']} {row['advisory']} {row['package']} "
-                     f"{row['version']} in {row['target']} ({row['reason']})")
+    if blockers:
+        lines.append("\nNext: Review blocking advisories, update affected dependencies and rerun.")
+    elif total:
+        lines.append("\nNext: Review remaining findings in priority order and assign follow-up.")
+    else:
+        lines.append("\nNext: Confirm scan coverage before release.")
+    if absent:
+        lines.append("Verify coverage and remediation for findings no longer reported.")
     return "\n".join(lines)
 
 
@@ -92,21 +82,38 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
-    parser.add_argument("--summary", action="store_true", help="Print a short text report")
+    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY, help="Use a complete JSON policy")
     parser.add_argument("--trivy", action="store_true", help="Read the supported Trivy npm format")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--summary", action="store_true", help="Show counts, priorities and next actions")
+    output.add_argument("--details", action="store_true", help="Include ranked findings in JSON")
     args = parser.parse_args()
     try:
+        policy = load_policy(args.policy)
         loader = load_report
         if args.trivy:
             from trivy_adapter import load_trivy
             loader = load_trivy
-        result = compare(loader(args.baseline), loader(args.candidate))
+        analysis = analyze(loader(args.baseline), loader(args.candidate), policy)
     except (ValueError, OSError, RecursionError) as error:
         message = "Cannot read report" if isinstance(error, OSError) else str(error)
         print(json.dumps({"decision": "ERROR", "reason": message}), file=sys.stderr)
         return 2
-    print(summary(result) if args.summary else json.dumps(result, indent=2))
-    return 1 if result["blockers"] else 0
+    if args.summary:
+        # Preserve the exit code when a redirected Windows console cannot encode a name.
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="backslashreplace")
+        print(summary(analysis))
+    else:
+        result = analysis.as_result()
+        if args.details:
+            result["priority"] = [
+                dict(item.row, change=item.change, previous_severity=item.previous_severity,
+                     warning=item.warning, block_reason=item.block_reason)
+                for item in prioritize(analysis.findings)
+            ]
+        print(json.dumps(result, indent=2))
+    return 1 if analysis.decision == "BLOCK" else 0
 
 
 if __name__ == "__main__":
