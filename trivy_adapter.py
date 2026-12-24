@@ -1,5 +1,5 @@
 """Deliberately narrow importer for a single npm lockfile in a Trivy v2 report."""
-from gate import normalize, read_document
+from engine.reports import normalize, read_document
 
 
 def load_trivy(path):

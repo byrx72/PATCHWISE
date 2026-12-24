@@ -1,0 +1,7 @@
+{
+  "blocking_severities": ["HIGH", "CRITICAL"],
+  "block_new": true,
+  "block_threshold_crossings": true,
+  "block_increases_within_group": false,
+  "warning_severities": ["MEDIUM"]
+}

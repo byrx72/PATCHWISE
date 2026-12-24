@@ -5,12 +5,24 @@
 !dashboard.html
 !gate.py
 !trivy_adapter.py
+!engine/
+engine/*
+!engine/__init__.py
+!engine/reports.py
+!engine/comparison.py
+!engine/policy.py
+!engine/prioritization.py
+!config/
+config/*
+!config/policy.json
+!config/strict.json
 # Include the fixture directories and only the named demo files inside them.
 !examples/
 examples/*
 !examples/after-fix.json
 !examples/main.json
 !examples/pull-request.json
+!examples/severity-changes.json
 !examples/trivy-change.json
 !examples/trivy-main.json
 !demo/

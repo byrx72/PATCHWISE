@@ -4,6 +4,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 10001 reviewer && mkdir /app/reports && chown reviewer /app/reports
 COPY api.py dashboard.py dashboard.html gate.py trivy_adapter.py ./
+COPY engine/ engine/
+COPY config/ config/
 COPY examples/ examples/
 COPY demo/ demo/
 USER reviewer
