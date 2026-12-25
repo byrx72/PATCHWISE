@@ -13,4 +13,4 @@
 - SQLite stores two demo comparisons. Always bind SQL parameters. Keep generated data under reports/.
 - dashboard.py escapes report fields before inserting them in HTML.
 - FastAPI and Uvicorn are limited to an optional read-only local service. See docs/RUN.md.
-- trivy_adapter.py maps a strict single-target subset. Review docs/RUN.md before modifying coverage rules.
+- trivy_adapter.py validates schema 2 npm and pip targets. Review docs/TRIVY.md before changing coverage rules. Use hashlib.sha256 on the same bounded bytes used for JSON parsing. The optional scanner demo runs separately from unittest discovery.

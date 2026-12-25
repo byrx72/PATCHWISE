@@ -6,4 +6,4 @@ The fictional campus event service provides a repeatable demo. A ticketing updat
 
 Build practical software engineering, algorithms, security automation and CI/CD skills through small working changes. Keep the offline CLI easy to run, explain decisions with tests and record reproducible results for interviews. SQLite, the local dashboard and optional API reuse the comparison result.
 
-Current limits include unverified input provenance and a narrow npm importer. Real scans of owned projects come next. Automatic patching, production deployment and machine learning remain outside the ten-day scope.
+Current limits include unverified input provenance and a restricted npm and pip importer. A local scanner demo uses isolated pip manifests. Automatic patching, production deployment and machine learning remain outside the ten-day scope.
