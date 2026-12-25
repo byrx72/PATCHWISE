@@ -22,3 +22,11 @@ After each session record the change, tests, remaining limitations and next task
 - Verified 17 original tests before editing and 30 final tests on both Windows and Ubuntu under WSL. All 25 single-key transitions matched Day 01. Verified exits 0, 1 and 2, dashboard history, fictional npm import, benchmark and local workflow commands. [Day 02 evidence](../docs/EVIDENCE.md#day-02-verification)
 - Updated the Docker file selection and checked Compose configuration. A built image, hosted Day 02 checks and real scan coverage remain unverified. The priority order uses only severity and change evidence.
 - Day 03 will integrate Trivy with an owned project, compare equivalent revisions and test incomplete coverage using fictional fixtures.
+
+## Day 03 · 25 December 2026
+
+- Added schema 2 npm and pip import across multiple targets, digest-bound coverage checks and informational fixes in summaries and detailed JSON. Preserved the native engine and original five-field output.
+- Verified the initial 30 tests on Windows and 38 final offline tests on Windows and WSL. Checked default and strict decisions, rejected incomplete evidence, rebuilt the dashboard and ran the benchmark.
+- Real Windows Trivy 0.77.0 scanned isolated pip manifests twice through manual and scripted runs. Both comparisons passed with four warnings. No packages were installed. [Evidence](../docs/EVIDENCE.md#day-03-verification)
+- Limits include unauthenticated claims, rejected missing vulnerability arrays, 1 MB per file and a single version per identity. Real npm scanning, hosted checks, API and Docker execution remain unverified.
+- Day 04 will verify SQLite history deduplication and group runs by decision. Keep raw scans private.

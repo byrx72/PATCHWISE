@@ -6,7 +6,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | --- | --- | --- |
 | 1 | First commit and green Actions link | `4d97087` on `main`. Both jobs passed. [Actions run #1](https://github.com/byrx72/PATCHWISE/actions/runs/50154806592) |
 | 2 | Configurable gate and priority | [30 tests passed on Windows and Ubuntu](#day-02-verification). HIGH → CRITICAL passed by default and blocked under the strict policy. |
-| 3 | Owned-project Trivy scan and coverage checks | Pending |
+| 3 | Local Trivy integration and coverage checks | [Real pip demo and 38 passing tests](#day-03-verification) |
 | 4 | Row count before and after rerun | Pending |
 | 5 | Dashboard screenshot and UX change | Pending |
 | 6 | Health response and endpoint check | Pending |
@@ -48,6 +48,14 @@ Verified locally on 25 December 2026 against the Day 01 baseline at `c791173`. A
 | Packaging | Compose configuration validated. A temporary copy of the 20 named runtime files generated the dashboard and ran both policy examples. Image build and container health remain unverified. |
 
 See the [algorithm walkthrough](ALGORITHM.md) for counting, policy decisions, ranking and the focused regression test. No hosted Day 02 run or live scanner result was collected.
+
+## Day 03 verification
+
+25 December 2026. The original 30 tests passed on Windows at `b35b11b`. The expanded offline suite passed 38 of 38 on both Windows and Ubuntu under WSL. Fictional tests cover mixed npm and pip, duplicate and malformed records, target loss, digest mismatch, fixed versions and policy differences. The original npm comparison returned BLOCK (1). Invalid coverage returned ERROR (2).
+
+A checksum-verified portable Trivy 0.77.0 on Windows scanned two isolated pip manifests using the same local database updated 24 December 2026 UTC. Both scanner exits were 0. The gate reported three existing and one new MEDIUM finding, four warnings and PASS (0). All four candidate findings carried fixed-version information. The optional demo reproduced the counts. License detection was skipped because the packages were never installed. Revisions identify manifest content, not Git commits.
+
+Dashboard generation, benchmark and Compose configuration ran locally. No hosted Day 03 run, real npm scan, API launch or Docker build was verified. See [private replay instructions](TRIVY.md).
 
 ## Implementation notes
 
