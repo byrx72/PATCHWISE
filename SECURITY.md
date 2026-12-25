@@ -1,6 +1,6 @@
 # Security boundaries
 
-This is an local teaching prototype. Use synthetic inputs. Do not commit real security reports, access tokens, private repository metadata or credentials. For a private security report, contact the maintainer privately and use a redacted reproducer.
+This is a local portfolio project. Use synthetic inputs. Do not commit real security reports, access tokens, private repository metadata or credentials. For a private security report, contact the maintainer privately and use a redacted reproducer.
 
 ## What could go wrong?
 
@@ -16,3 +16,9 @@ This is an local teaching prototype. Use synthetic inputs. Do not commit real se
 The included Actions workflow runs tests with read-only repository contents access. It does not need secrets or a deployment token. Do not use privileged pull request workflows to run untrusted changes.
 
 The optional web service exposes read-only sample data. Keep it on localhost. Both the policy code and fixture data are editable in this exercise. A real merge gate would need trusted policy execution, authenticated scanner output and matching revisions.
+
+## Trivy inputs
+
+Keep raw scans, coverage documents, binaries and database caches under ignored `reports/`. The optional demo scans only generated manifest directories. It checks scanner exits and uses a prepared local database. Never install the demo dependencies.
+
+The [coverage checks](docs/TRIVY.md) compare file digests, expected targets and declared scan settings. An attacker able to replace both the evidence and reports can falsify them. Use a trusted runner for enforcement. Treat advisory links and fixed versions as untrusted suggestions. The importer never follows links or runs report content.

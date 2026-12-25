@@ -72,3 +72,9 @@ The smallest regression test holds one key fixed and changes HIGH to CRITICAL. I
 For n input rows and u unique keys, dictionary and set operations take O(n) expected time. Identity sorting and optional ranking each cost up to O(u log u). The indexes and results require O(u) additional space, plus O(n) for parsed input with bounded fields.
 
 **Course connections.** Data Structures and Algorithms explains hashing, sets and sorting. Database Systems explains composite identity versus changing observations. Software Engineering covers module boundaries and regression tests. Operating Systems connects stdout, stderr and exit codes to CI. Secure coding covers rejecting ambiguous inputs before a decision.
+
+## Trivy coverage before comparison
+
+[The adapter](TRIVY.md) indexes every dependency target, even when it has zero findings. Both maps must match each other and the supplied inventory for external reports. A missing target is an input error. An absent advisory within a covered target is classified as no longer reported.
+
+For b file bytes, t targets and n vulnerability records, parsing and hashing take O(b), normalized indexing takes O(n) expected time and sorted target output takes O(t log t). Storage is O(b + t + n) including the parsed report. Fix metadata is keyed by the same identity and affects neither ranking nor policy.
