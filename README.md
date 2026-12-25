@@ -34,14 +34,24 @@ Both show the same changes. `DEMO-002` increases from HIGH to CRITICAL and `DEMO
 
 - Omit output flags for the original JSON. Use `--details` to add a ranked `priority` list or `--summary` for a terminal review. Input errors go to stderr.
 - Use `--policy PATH` for a complete JSON policy. Invalid policies stop the comparison. See [algorithm and configuration](docs/ALGORITHM.md).
-- Try `python gate.py --trivy --summary examples/trivy-main.json examples/trivy-change.json` for a fictional npm import that exits 1. The [importer](docs/RUN.md) reads existing JSON. The dashboard uses the native format and default policy.
+- Try `python gate.py --trivy --summary examples/trivy-main.json examples/trivy-change.json` for a fictional npm import that exits 1. The [Trivy guide](docs/TRIVY.md) explains multi-target npm and pip JSON, required external coverage evidence and an optional isolated scanner demo. The dashboard uses the native format and default policy.
+
+## Local Trivy integration
+
+The offline gate checks the expected dependency targets and report digests before evaluating external scans. Use `--details` to inspect evidence, fixed versions and references. Keep private inputs under `reports/`.
+
+```sh
+python gate.py --trivy --details reports/baseline.json reports/candidate.json --coverage reports/coverage.json
+```
+
+See [setup and sample coverage JSON](docs/TRIVY.md) before running this command with your own files.
 
 ## Project map
 
 | Files | Purpose |
 | --- | --- |
 | `gate.py`, `engine/`, `config/` | CLI, validation, comparison, policy and priority |
-| `trivy_adapter.py`, `examples/`, `demo/` | Limited npm adapter and fictional fixtures |
+| `trivy_adapter.py`, `examples/`, `demo/` | Trivy dependency adapter and fictional fixtures |
 | `tests/`, `benchmark.py` | Unit and CLI tests, in-memory timing |
 | `dashboard.py`, `dashboard.html`, `api.py` | SQLite history, static page and optional FastAPI service |
 | `Dockerfile`, `.dockerignore`, `compose.yaml` | Local container setup |

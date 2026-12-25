@@ -4,7 +4,7 @@ Open the project folder in VS Code. Run the core commands from README.md first. 
 
 ## Day 3 · Trivy import
 
-Run the --trivy example in the README. It uses fictional JSON and exercises the importer. If you have equivalent, authorized reports for the same project, keep them under reports/ and substitute the two paths. The importer currently expects exactly one npm target named package-lock.json in SchemaVersion 2, Class lang-pkgs and an explicit Vulnerabilities list. Some valid scanner outputs omit the list when clean. This importer deliberately returns ERROR for that case. Reject ambiguous input until coverage and scan success can be verified independently. Do not insert an empty list to obtain a pass. Incomplete data, unknown severity, conflicting records or files larger than 1 MB may be rejected. The importer cannot verify the scanner, repository or revision. See [Trivy reporting](https://trivy.dev/docs/latest/guide/configuration/reporting/).
+Start with [the Trivy guide](TRIVY.md) for the offline npm example, optional real pip demo and coverage template. External files require `--trivy --coverage PATH`. Missing vulnerability arrays, mismatched targets and incompatible evidence return ERROR. Keep private inputs under `reports/`.
 
 ## Day 4 · SQLite
 
