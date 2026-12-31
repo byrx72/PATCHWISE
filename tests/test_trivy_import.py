@@ -115,6 +115,13 @@ class TrivyTests(unittest.TestCase):
         self.candidate.write_bytes(self.candidate.read_bytes() + b" ")
         self.cli(2)
 
+    def test_non_json_numbers_in_unused_metadata_cannot_pass(self):
+        for number in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(number=number):
+                # Even matching digests cannot make a malformed scan valid.
+                self.prepare(document(), dict(document(), Extra=number))
+                self.cli(2)
+
     def test_invalid_document_or_metadata(self):
         for patch in ({"SchemaVersion": 1}, {"SchemaVersion": 2.0}, {"Trivy": {"Version": 4}},
                       {"CreatedAt": "bad"}, {"Metadata": []}, {"ArtifactType": "container_image"},

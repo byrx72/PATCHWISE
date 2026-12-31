@@ -92,3 +92,13 @@ class GateTests(unittest.TestCase):
 
     def test_missing_file(self):
         self.assertEqual(self.run_cli(self.path).returncode, 2)
+
+    def test_input_limit_is_inclusive_and_rejects_trailing_bytes(self):
+        valid = (DEMO / "main.json").read_bytes().ljust(1_000_000)
+        self.path.write_bytes(valid)
+        self.assertEqual(self.run_cli(self.path).returncode, 0)
+        self.path.write_bytes(valid + b" ")
+        proc = self.run_cli(self.path)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stdout, "")
+        self.assertEqual(json.loads(proc.stderr)["decision"], "ERROR")

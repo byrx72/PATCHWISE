@@ -35,8 +35,14 @@ def read_document(path):
     return parse_document(read_bytes(path))
 
 
+def reject_constant(value):
+    # Python accepts NaN and signed infinities by default, even in unused metadata.
+    raise ValueError("Invalid JSON number")
+
+
 def parse_document(raw):
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields,
+                      parse_constant=reject_constant)
 
 
 def load_report(path):
