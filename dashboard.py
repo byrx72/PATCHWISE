@@ -35,6 +35,15 @@ def history(db=DB):
                 for i, name, date, body in rows]
 
 
+def decision_counts(db=DB):
+    """Count the full archive, independent of the recent history display limit."""
+    with closing(sqlite3.connect(db)) as con:
+        return dict(con.execute("""
+            SELECT json_extract(body, '$.decision') AS decision, count(*)
+            FROM runs GROUP BY decision ORDER BY decision
+        """))
+
+
 def sample_runs(db):
     main = load_report(SAMPLES / "main.json")
     for label, name in (("Proposed change", "pull-request"), ("After update", "after-fix")):
