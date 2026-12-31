@@ -1,13 +1,13 @@
 """Classify findings independently of the release decision."""
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from .policy import Policy
 from .reports import LEVELS
 
 
-@dataclass(frozen=True)
-class Finding:
+class Finding(NamedTuple):
     row: dict
     previous_severity: str | None
     change: str
@@ -51,11 +51,13 @@ def analyze(base, candidate, policy: Policy) -> Analysis:
         raise ValueError("Reports cover different scopes")
     findings = []
     for key in sorted(new):
-        previous = old[key]["severity"] if key in old else None
-        current = new[key]["severity"]
+        baseline = old.get(key)
+        previous = baseline["severity"] if baseline is not None else None
+        row = new[key]
+        current = row["severity"]
         change = severity_change(previous, current)
         findings.append(Finding(
-            row=new[key],
+            row=row,
             previous_severity=previous,
             change=change,
             block_reason=policy.block_reason(previous, current, change),
