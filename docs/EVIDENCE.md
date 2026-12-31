@@ -7,7 +7,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 1 | First commit and green Actions link | `4d97087` on `main`. Both jobs passed. [Actions run #1](https://github.com/byrx72/PATCHWISE/actions/runs/50154806592) |
 | 2 | Configurable gate and priority | [30 tests passed on Windows and Ubuntu](#day-02-verification). HIGH → CRITICAL passed by default and blocked under the strict policy. |
 | 3 | Local Trivy integration and coverage checks | [Real pip demo and 38 passing tests](#day-03-verification) |
-| 4 | Row count before and after rerun | Pending |
+| 4 | Row count before and after rerun | [Two rows after each import, one PASS and one BLOCK](#day-04-verification) |
 | 5 | Dashboard screenshot and UX change | Pending |
 | 6 | Health response and endpoint check | Pending |
 | 7 | Container status or documented blocker | Pending |
@@ -56,6 +56,19 @@ See the [algorithm walkthrough](ALGORITHM.md) for counting, policy decisions, ra
 A checksum-verified portable Trivy 0.77.0 on Windows scanned two isolated pip manifests using the same local database updated 24 December 2026 UTC. Both scanner exits were 0. The gate reported three existing and one new MEDIUM finding, four warnings and PASS (0). All four candidate findings carried fixed-version information. The optional demo reproduced the counts. License detection was skipped because the packages were never installed. Revisions identify manifest content, not Git commits.
 
 Dashboard generation, benchmark and Compose configuration ran locally. No hosted Day 03 run, real npm scan, API launch or Docker build was verified. See [private replay instructions](TRIVY.md).
+
+## Day 04 verification
+
+31 December 2026 on Windows, Python 3.14.2 and SQLite 3.50.4. All 38 baseline tests passed at `ed73e69`. All 41 tests passed after adding the [history queries](RUN.md#day-4--sqlite).
+
+| Local check | Result |
+| --- | --- |
+| Import the fixtures twice in a temporary database | Two rows after each import with identical IDs, timestamps and bodies. One BLOCK and one PASS. |
+| Rebuild the existing dashboard twice | Still two rows. SQLite integrity check returned `ok`. The two imports had the same timestamp, so run ID gives a stable order. |
+| Trace one identity through three fictional comparisons | Version 1.0 MEDIUM, then 2.0 HIGH, then explicitly absent with no candidate version or severity. Changing any identity field excluded that row. |
+| Compare full history and recent results | Both archive queries included 21 test runs. The page query returned the newest 20. |
+
+The SQL reads the existing JSON bodies so earlier fingerprints stay valid. It scans a small, single-scope archive. Import order does not establish revision chronology. An omitted finding alone cannot verify remediation.
 
 ## Implementation notes
 

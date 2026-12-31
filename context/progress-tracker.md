@@ -30,3 +30,9 @@ After each session record the change, tests, remaining limitations and next task
 - Real Windows Trivy 0.77.0 scanned isolated pip manifests twice through manual and scripted runs. Both comparisons passed with four warnings. No packages were installed. [Evidence](../docs/EVIDENCE.md#day-03-verification)
 - Limits include unauthenticated claims, rejected missing vulnerability arrays, 1 MB per file and a single version per identity. Real npm scanning, hosted checks, API and Docker execution remain unverified.
 - Day 04 will verify SQLite history deduplication and group runs by decision. Keep raw scans private.
+
+## Day 04 · 31 December 2026
+
+- Added SQLite queries for decision totals and finding history. The four identity fields stay fixed while version and severity can change. Explicitly absent findings have no candidate values. The original run fingerprints and stored JSON remain intact.
+- Verified two imports produced two rows with matching IDs and timestamps, one PASS and one BLOCK. The full archive queries returned all 21 test runs while recent history returned 20. SQLite integrity check returned `ok`. All 41 local tests passed on Windows. [Day 04 evidence](../docs/EVIDENCE.md#day-04-verification)
+- The database covers one fictional scope. Run IDs record import order. Missing rows do not establish a fix. Day 05 uses the history alongside a separate working-copy preview.
