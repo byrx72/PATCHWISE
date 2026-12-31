@@ -15,7 +15,7 @@ python dashboard.py --open
 
 The first comparison deliberately returns **BLOCK (1)**. Two identical HIGH rows for `DEMO-002` count once. The second returns **PASS (0)** with one existing MEDIUM finding, `DEMO-001`. Check coverage before treating an absent finding as fixed.
 
-The dashboard shows the working copy in `demo/candidate.json` and two saved SQLite examples. Rebuild after editing a fixture. Open `reports/index.html` manually if needed. VS Code also provides test and dashboard tasks under **Terminal → Run Task**.
+The [dashboard](docs/dashboard.png) shows the policy, ranked findings and version changes for `demo/candidate.json`. Expand the two saved examples to review past decisions. The preview stays out of [SQLite history](docs/RUN.md#day-4--sqlite). Rebuild after editing a fixture. Open `reports/index.html` manually if needed. VS Code also provides test and dashboard tasks under **Terminal → Run Task**.
 
 ## Compare policies
 

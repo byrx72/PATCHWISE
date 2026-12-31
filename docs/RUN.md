@@ -26,6 +26,14 @@ Both examples report `DEMO-001` at version 1.0 and MEDIUM severity. A lookup for
 
 The key uses target, ecosystem, package and advisory in that order. An explicit `no_longer_reported` row has no candidate version or severity. An identity missing on both sides contributes no row. The two queries cover the entire archive in this single demo scope. The dashboard shows the 20 most recent saved comparisons. New labels or changed results can add rows.
 
+## Day 5 · Dashboard
+
+Run `python dashboard.py --open` after editing the fictional candidate. The [desktop screenshot](dashboard.png) shows the remaining MEDIUM warning on PASS. The working copy is a snapshot from the last build.
+
+1. Expand **Release policy** to see which changes block. New plus existing gives the open count. Blockers and warnings label those same findings. Absent findings appear separately.
+2. Follow **Review queue** in the same order as the CLI's `--details`. Version changes read from baseline to candidate. Expand **Proposed change** under **Saved examples** to see the duplicate HIGH rows counted once.
+3. At a [narrow width](dashboard-mobile.png), tab to a table and use the left and right arrow keys. Enter toggles the policy and saved examples. Invalid candidate input shows ERROR without preview metrics. Saved decisions remain separate.
+
 ## Day 6 · Optional service
 
 Choose one platform. Internet access is needed for dependency installation. These commands avoid shell activation scripts. The local server listens only on your own machine. Press Ctrl+C to stop it.
