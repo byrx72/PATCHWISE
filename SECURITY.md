@@ -32,6 +32,8 @@ For a release decision, the trusted environment would need to control these inpu
 1. Select reviewed workflow, gate and policy revisions. Restrict who can change the required check. Run untrusted code without privileged credentials.
 2. Resolve the intended baseline and candidate commit IDs. Generate both reports in isolated jobs with the same scanner, database, profile, filters and ignore rules.
 3. Derive expected dependency targets from an independently reviewed inventory. Require completion and verify the provenance of the reports and coverage evidence before comparison. Examine target additions or removals separately.
-4. Keep report bodies and local caches out of source control. Review the staged diff in addition to ignore rules. Restrict the dashboard to localhost.
+4. Keep report bodies and local caches out of source control. Review the staged diff in addition to ignore rules. Restrict private dashboards and the API to localhost.
+
+The Pages workflow publishes only the static HTML generated from the fictional fixtures on `main`. All displayed fields in those fixtures are public. Never substitute private data. The build job has read-only repository access. Only the deployment job receives Pages and identity token write permissions.
 
 The native parser and Trivy importer share the same bounded JSON reader. Duplicate fields, invalid UTF-8 and nonstandard number tokens (`NaN`, `Infinity`, `-Infinity`) return ERROR even in otherwise unused metadata. The input limit is 1,000,000 bytes per file.

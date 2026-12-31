@@ -72,3 +72,8 @@ After each session record the change, tests, remaining limitations and next task
 - Reproduced setup in a clean clone. The standard-library run passed 49 tests with two optional skips. A fresh service environment passed all 51 after retrying the optional installation. Verified seven CLI cases, repeatable HTML and SQLite output, all three benchmark sizes and a clean working tree. [Day 10 evidence](../docs/EVIDENCE.md#day-10-verification)
 - Updated the README and prepared the [90-second demo](../docs/DEMO.md) with hosted results and CV wording. The ten-day portfolio scope is complete.
 - Production use would require independent workflow and policy control, verified scanner provenance and coverage, and enforcement through required checks. No production deployment or new live scan is claimed.
+
+## Portfolio hosting · 1 January 2027
+
+- Enabled GitHub Pages with a dedicated Actions workflow for [the public demo](https://byrx72.github.io/PATCHWISE/). Only the generated fictional HTML is uploaded. The database, private scans and FastAPI service remain outside the site.
+- Local discovery passed 49 tests with two optional API skips. Verified the candidate PASS and a fresh dashboard with two saved examples. [Deployment runs](https://github.com/byrx72/PATCHWISE/actions/workflows/pages.yml) record the separate hosted results.

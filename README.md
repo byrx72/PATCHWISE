@@ -2,7 +2,9 @@
 
 PATCHWISE compares dependency reports from a baseline and a proposed release. It groups duplicate findings, highlights severity changes and returns a CI exit code. The Python CLI runs offline using the standard library.
 
-**[90-second demo](docs/DEMO.md)** · [Dashboard screenshot](docs/dashboard.png) · [Test and benchmark results](docs/EVIDENCE.md)
+**[Live dashboard](https://byrx72.github.io/PATCHWISE/)** · [90-second demo](docs/DEMO.md) · [Test and benchmark results](docs/EVIDENCE.md)
+
+GitHub Pages rebuilds the static dashboard from fictional examples on pushes to `main`. The optional API and SQLite database stay local.
 
 In [PR #1](https://github.com/byrx72/PATCHWISE/pull/1), a fictional campus ticketing update introduced a HIGH advisory twice. The gate counted it once. [Tests passed while policy blocked the change](https://github.com/byrx72/PATCHWISE/actions/runs/52932340627). After the candidate report changed, [both jobs passed](https://github.com/byrx72/PATCHWISE/actions/runs/52932445786). One MEDIUM warning remained.
 
