@@ -8,7 +8,11 @@ from pathlib import Path
 import sqlite3
 import webbrowser
 
-from gate import compare, load_report
+from engine.comparison import analyze
+from engine.policy import load_policy
+from engine.prioritization import prioritize
+from engine.reports import LEVELS, finding_key, load_report
+from gate import REASONS, compare
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "reports"
@@ -74,54 +78,166 @@ def sample_runs(db):
     return history(db)
 
 
+def badge(decision):
+    icon = "check" if decision == "PASS" else "stop"
+    return f'<b class="badge {escape(decision)}">{symbol(icon)}{escape(decision)}</b>'
+
+
+def symbol(name):
+    return f'<svg aria-hidden="true"><use href="#{name}"/></svg>'
+
+
+def policy_details(policy):
+    def levels(group):
+        return " / ".join(level for level in LEVELS if level in group) or "None"
+
+    switches = (("New findings in the group", policy.block_new),
+                ("Severity rises into the group", policy.block_threshold_crossings),
+                ("Severity rises within the group", policy.block_increases_within_group))
+    rules = "".join(f'<li>{label} <strong>{"Block" if enabled else "Allow"}</strong></li>'
+                    for label, enabled in switches)
+    return f"""<details class="policy">
+        <summary>{symbol('sliders')}<strong>Release policy</strong>
+        <span>Blocking group <b>{levels(policy.blocking_severities)}</b></span>
+        <span>Warnings <b>{levels(policy.warning_severities)}</b></span>{symbol('chevron')}</summary>
+        <ul>{rules}</ul><small>Loaded from <code>config/policy.json</code></small>
+        </details>"""
+
+
+def finding_row(row, change, impact, rank=None, previous_version=None):
+    version = escape(row["version"])
+    if previous_version and previous_version != row["version"]:
+        version = f'{escape(previous_version)} → {version}'
+    severity = escape(row["severity"])
+    number = f'<td class="rank">{rank}</td>' if rank is not None else ""
+    return f"""<tr>{number}<td><code>{escape(row["advisory"])}</code></td>
+        <td><strong>{escape(row["package"])}</strong> <code>{version}</code>
+        <small>{escape(row["ecosystem"])} · {escape(row["target"])}</small></td>
+        <td><b class="level {severity}">{severity}</b></td>
+        <td>{change}</td><td>{impact}</td></tr>"""
+
+
+def findings_table(label, rows, ranked=False):
+    if not rows:
+        return '<p class="empty">No findings reported.</p>'
+    columns = ("Advisory", "Dependency", "Severity", "Change", "Policy")
+    if ranked:
+        columns = ("Rank", *columns)
+    headings = "".join(f'<th scope="col">{column}</th>' for column in columns)
+    return f"""<small class="hint">Scroll sideways or focus the table and use the arrow keys.</small>
+        <div class="scroll" tabindex="0" role="region" aria-label="{escape(label)}">
+        <table><thead><tr>{headings}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"""
+
+
+def blocker(reason):
+    return f'<strong class="blocker">Blocker</strong><small>{escape(REASONS[reason])}</small>'
+
+
+def review_queue(run):
+    rows = []
+    for rank, item in enumerate(run["priority"], 1):
+        previous = run["baseline"].get(finding_key(item.row))
+        change = "New"
+        if previous:
+            description = ("Severity unchanged" if item.change == "unchanged" else
+                           f'{item.change.capitalize()} from {escape(item.previous_severity)}')
+            change = f'Existing<small>{description}</small>'
+        impact = "Review"
+        if item.block_reason:
+            impact = blocker(item.block_reason)
+        elif item.warning:
+            impact = '<strong class="warning">Warning</strong>'
+        rows.append(finding_row(item.row, change, impact, rank,
+                                previous["version"] if previous else None))
+    return findings_table("Working copy by priority", rows, ranked=True)
+
+
+def absent_table(result):
+    rows = [finding_row(row, "Absent", "Verify coverage") for row in result["no_longer_reported"]]
+    if not rows:
+        return ""
+    return ('<h3>Absent from candidate</h3>'
+            '<p>These values come from the baseline. Verify coverage before closing an issue.</p>'
+            + findings_table("Absent baseline findings", rows))
+
+
+def preview_card(run):
+    result = run["result"]
+    decision = result["decision"]
+    header = f"""<header><div><h2>Working copy <span>Preview</span></h2>
+        <code>demo/candidate.json <em>vs</em> examples/main.json</code></div>
+        {badge(decision)}</header>"""
+    if decision == "ERROR":
+        return f"""<article>{header}<p>Cannot compare reports. Check the candidate, baseline,
+            matching scopes, examples and policy, then rebuild the dashboard.</p></article>"""
+
+    total = len(run["priority"])
+    warnings = sum(item.warning for item in run["priority"])
+    metrics = (("Open findings", total), ("New", len(result["new"])),
+               ("Existing", len(result["existing"])), ("Absent", len(result["no_longer_reported"])),
+               ("Blockers", len(result["blockers"])), ("Warnings", warnings))
+    counts = "".join(f'<div><dt>{title}</dt><dd>{value}</dd></div>' for title, value in metrics)
+    if decision == "BLOCK":
+        action = "Resolve the blockers, test the changes and rerun the check."
+    elif total:
+        action = "No blockers. Review the remaining findings in priority order."
+    else:
+        action = "No open findings. Confirm scan coverage before release."
+    return f"""<article>{header}<dl>{counts}</dl>{policy_details(run["policy"])}
+        <h3>Review queue</h3><p>{action}</p>{review_queue(run)}{absent_table(result)}</article>"""
+
+
+def saved_card(run):
+    result = run["result"]
+    label = escape(run["label"])
+    created = datetime.fromisoformat(run["created"]).astimezone(timezone.utc)
+    reasons = {finding_key(row): row["reason"] for row in result["blockers"]}
+    rows = []
+    for group in ("new", "existing"):
+        for row in result[group]:
+            reason = reasons.get(finding_key(row))
+            rows.append(finding_row(row, group.capitalize(), blocker(reason) if reason else "No block"))
+    return f"""<details class="saved">
+        <summary>{badge(result["decision"])}<strong>{label}</strong>
+        <span>{len(rows)} open · {len(reasons)} blocking</span>
+        <small>Run {escape(str(run["id"]))} · {created:%d %b %Y · %H:%M UTC}</small>{symbol("chevron")}</summary>
+        {findings_table("Saved findings for " + run["label"], rows)}{absent_table(result)}</details>"""
+
+
 def render(runs):
-    cards = []
-    for run in runs:
-        r = run["result"]
-        decision = escape(r["decision"])
-        remedy = ("Review each blocking advisory, choose a corrected version and run the check again."
-                  if decision == "BLOCK" else
-                  "No new blockers. Review any remaining findings separately.")
-        if decision == "ERROR":
-            cards.append('<article><header><h2>Working copy</h2><b class="BLOCK">ERROR</b></header>'
-                         '<p>Check the candidate file and its scope. No decision is available.</p></article>')
-            continue
-        counts = "".join(f'<div><strong>{len(r[key])}</strong>{title}</div>'
-                         for key, title in (("new", "New"), ("existing", "Existing"),
-                                            ("no_longer_reported", "Absent"), ("blockers", "Blockers")))
-        rows = []
-        for group, name in (("new", "New"), ("existing", "Existing"),
-                            ("no_longer_reported", "Absent")):
-            for row in r[group]:
-                cells = (name, row["advisory"], row["package"] + " " + row["version"],
-                         row["severity"], row["target"])
-                rows.append("<tr>" + "".join("<td>" + escape(x) + "</td>" for x in cells) + "</tr>")
-        cards.append(f"""<article><header><h2>{escape(run['label'])}</h2>
-        <b class="{decision}">{decision}</b></header><p>{remedy}</p>
-        <div class="counts">{counts}</div><div class="scroll" tabindex="0" role="region"
-        aria-label="Findings for {escape(run['label'])}"><table>
-        <thead><tr><th>Change</th><th>Advisory</th><th>Dependency</th><th>Severity</th><th>Target</th></tr></thead>
-        <tbody>{''.join(rows)}</tbody></table></div>
-        <footer>Run {run['id']} &nbsp; / &nbsp; {escape(run['created'])}</footer></article>""")
-    return (ROOT / "dashboard.html").read_text(encoding="utf-8").replace("<!--RUNS-->", "".join(cards))
+    preview = "".join(preview_card(r) for r in runs if r["id"] == "preview")
+    saved = "".join(saved_card(r) for r in runs if r["id"] != "preview")
+    content = f"""{preview}<section id="history"><h2>{symbol("history")}Saved examples</h2>
+        <p>Fictional comparisons with main. The preview stays out of history.</p>
+        <div class="archive">{saved or '<p>No saved examples.</p>'}</div></section>"""
+    return (ROOT / "dashboard.html").read_text(encoding="utf-8").replace("<!--RUNS-->", content)
 
 
-def current_runs():
-    runs = history()
+def current_runs(db=DB, candidate=None):
+    preview = dict(id="preview", label="Working copy", created="demo/candidate.json")
     try:
-        active = compare(load_report(SAMPLES / "main.json"), load_report(ROOT / "demo" / "candidate.json"))
-        runs.insert(0, dict(id="preview", label="Working copy", created="demo/candidate.json", result=active))
+        policy = load_policy()
+        baseline = load_report(SAMPLES / "main.json")
+        active = load_report(candidate or ROOT / "demo" / "candidate.json")
+        analysis = analyze(baseline, active, policy)
+        preview.update(result=analysis.as_result(), policy=policy, baseline=baseline[1],
+                       priority=prioritize(analysis.findings))
     except (OSError, ValueError, RecursionError):
-        runs.insert(0, dict(id="preview", label="Working copy", created="demo/candidate.json",
-                            result=dict(decision="ERROR", new=[], existing=[], blockers=[], no_longer_reported=[])))
-    return runs
+        preview["result"] = {"decision": "ERROR"}
+    saved = history(db) if Path(db).exists() else []
+    return [preview, *saved]
 
 
 def build():
     OUT.mkdir(exist_ok=True)
     page = OUT / "index.html"
-    sample_runs(DB)
-    page.write_text(render(current_runs()), encoding="utf-8")
+    try:
+        sample_runs(DB)
+    except (OSError, ValueError, RecursionError):
+        # Replace any earlier PASS even if a shared input prevented sample import.
+        page.write_text(render([dict(id="preview", result={"decision": "ERROR"})]), encoding="utf-8")
+        raise
+    page.write_text(render(current_runs(DB)), encoding="utf-8")
     return page
 
 
