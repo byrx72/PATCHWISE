@@ -13,7 +13,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 7 | Container status or documented blocker | [Healthy container, host parity and shutdown verified](#day-07-verification) |
 | 8 | Red and green runs from one PR | [PR #1 blocked, corrected and merged](#day-08-verification) |
 | 9 | Benchmark table, machine and limitations | [Profile, 30-sample timings and input checks](#day-09-verification) |
-| 10 | Fresh clone result and demo link | Pending |
+| 10 | Fresh clone result and demo link | [Fresh checkout and 90-second demo](#day-10-verification) |
 
 ## Day 01 verification
 
@@ -135,11 +135,21 @@ Windows 11 x64, Intel Core i7-1255U (10 cores, 12 logical processors), CPython 3
 
 **What was timed.** `benchmark.py` uses ordered synthetic HIGH rows. Half the candidate identities exist in the baseline. The measurement includes classification, policy evaluation, sorting by identity and assembling the five-field result. It excludes disk access, JSON parsing, normalization, optional ranking, scanner execution and HTTP. These single-machine samples vary with load and do not predict production latency.
 
-**Why change the record type.** A separate `python -m cProfile -s tottime benchmark.py` run at `8520d99` attributed 64 ms to 80,600 finding initializations, compared with 3 ms in all calls to `sorted`. The engine now uses a named tuple for the five attributes and reuses each row lookup. The [ordering rules](ALGORITHM.md#4-rank-the-review-queue) remain unchanged. Expected dictionary work is linear in the input size. Sorting up to u unique keys can cost O(u log u) on unordered data. Optional ranking adds another sort. The ordered fixture makes sorting unusually cheap.
+**Why change the record type.** A separate `python -m cProfile -o reports/day09-before.prof benchmark.py` run at `8520d99` attributed 64 ms to 80,600 finding initializations, compared with 3 ms in all calls to `sorted`. The engine now uses a named tuple for the five attributes and reuses each row lookup. The [ordering rules](ALGORITHM.md#4-rank-the-review-queue) remain unchanged. Expected dictionary work is linear in the input size. Sorting up to u unique keys can cost O(u log u) on unordered data. Optional ranking adds another sort. The ordered fixture makes sorting unusually cheap.
 
 **Regression checks.** All 51 tests passed locally with API dependencies. Against the merged Day 08 code, all 25 single-identity transitions under each of two policies matched in JSON and summary. Six CLI cases across three output modes matched stdout, stderr and exits byte for byte. A report of exactly 1,000,000 bytes passed and one extra byte returned ERROR.
 
 **Trust review.** Three malformed fictional scans with matching digests previously passed because the JSON reader accepted nonstandard numbers in unused metadata. All now return ERROR (2). Reviewed the [workflow and coverage assumptions](../SECURITY.md#trust-review-for-the-demo-workflow), including the separate target inventory and digest checks. At review time none of the 59 tracked paths matched Git ignore rules. Checks for private directories, databases, keys, common token patterns and embedded URL credentials found no matches. This was a limited tracked-file review, with no live scan or audit of prior Git history.
+
+## Day 10 verification
+
+31 December 2026 on Windows with Python 3.14.2. Cloned the committed tree at `dfdee96` into a temporary directory with `git clone --no-local`. Neither `reports/` nor `.venv/` existed at startup.
+
+- Ran `python -m unittest discover -s tests -v`. The offline suite passed 49 tests with two optional skips. A fresh virtual environment installed the service requirements, passed `pip check` and ran all 51 tests successfully. The optional installation needed a retry in a new checkout.
+- Checked the working copy, blocked and corrected examples, invalid native input, fictional Trivy import and both severity policies. Confirmed exits 0, 1 and 2, five-field JSON for valid inputs and stderr alone for invalid data.
+- Regenerated the dashboard twice. The HTML and both saved SQLite rows stayed identical. SQLite integrity returned `ok`. The benchmark completed all three sizes and Git status stayed clean.
+
+The [90-second walkthrough](DEMO.md) includes the terminal commands, the two hosted PR results, limitations and a CV description. The [README](../README.md) links the demo, captures and results. The scanner and Docker evidence belongs to Days 03 and 07 respectively.
 
 ## Implementation notes
 
@@ -149,4 +159,4 @@ Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02
 
 The CLI and hosted workflow accept fictional fixtures, and the optional Trivy importer consumes existing JSON. The input formats do not establish scanner identity, scan coverage or which commits were scanned. Trusted report generation and an independently controlled policy would be needed for production use.
 
-GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. The optional service and Docker checks were verified locally on Days 06 and 07. The hosted PR exercise completed on Day 08.
+At the Day 01 review GitHub reported a public repository, an unprotected `main` and no active rules for that branch. The project exercise did not change repository settings. Keep private reports out of this repository. The portfolio demonstrates local checks and a hosted policy decision. Production deployment and automatic patching remain outside its scope.

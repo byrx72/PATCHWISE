@@ -1,10 +1,14 @@
 # PATCHWISE · Dependency security release gate
 
-PATCHWISE compares two dependency reports and explains which changes should block a release. This personal DevSecOps portfolio project uses Python and the standard library for an offline CLI. The examples describe a fictional campus ticketing app.
+PATCHWISE compares dependency reports from a baseline and a proposed release. It groups duplicate findings, highlights severity changes and returns a CI exit code. The Python CLI runs offline using the standard library.
+
+**[90-second demo](docs/DEMO.md)** · [Dashboard screenshot](docs/dashboard.png) · [Test and benchmark results](docs/EVIDENCE.md)
+
+In [PR #1](https://github.com/byrx72/PATCHWISE/pull/1), a fictional campus ticketing update introduced a HIGH advisory twice. The gate counted it once. [Tests passed while policy blocked the change](https://github.com/byrx72/PATCHWISE/actions/runs/52932340627). After the candidate report changed, [both jobs passed](https://github.com/byrx72/PATCHWISE/actions/runs/52932445786). One MEDIUM warning remained.
 
 ## Try it locally
 
-Use Python 3.10+ from the repository root. On Windows use `py -3` if needed. On Linux use `python3`.
+Use Python 3.10+ from the repository root. On Windows use `py -3` if needed. On Linux use `python3`. Run the commands separately so the intentional BLOCK does not interrupt the demonstration.
 
 ```sh
 python -m unittest discover -s tests -v
@@ -15,7 +19,7 @@ python dashboard.py --open
 
 The first comparison deliberately returns **BLOCK (1)**. Two identical HIGH rows for `DEMO-002` count once. The second returns **PASS (0)** with one existing MEDIUM finding, `DEMO-001`. Check coverage before treating an absent finding as fixed.
 
-The [dashboard](docs/dashboard.png) shows the policy, ranked findings and version changes for `demo/candidate.json`. Expand the two saved examples to review past decisions. The preview stays out of [SQLite history](docs/RUN.md#day-4--sqlite). Rebuild after editing a fixture. Open `reports/index.html` manually if needed. VS Code also provides test and dashboard tasks under **Terminal → Run Task**.
+The dashboard shows the policy, ranked findings and version changes for `demo/candidate.json`. The [desktop](docs/dashboard.png) and [mobile](docs/dashboard-mobile.png) captures show the earlier 0.9 candidate. The merged example now uses 1.0. Expand the two saved examples to review past decisions. The preview stays out of [SQLite history](docs/RUN.md#day-4--sqlite). Rebuild after editing a fixture. Open `reports/index.html` manually if needed. VS Code also provides test and dashboard tasks under **Terminal → Run Task**.
 
 ## Optional local service
 

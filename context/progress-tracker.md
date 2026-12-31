@@ -66,3 +66,9 @@ After each session record the change, tests, remaining limitations and next task
 - Profiled before optimizing. Switched the finding record to a named tuple and reused dictionary lookups. The local 2,000-finding median went from 2.1450 to 1.5689 ms across 30 samples per version. [Full table and limitations](../docs/EVIDENCE.md#day-09-verification)
 - Verified 50 transition cases and 18 CLI comparisons against the merged Day 08 code. Added regression tests for the byte limit and malformed scan metadata. All 51 tests passed with the optional dependencies.
 - Reviewed tracked files, policy trust and scan coverage. The demo still relies on editable inputs. Day 10 checks a fresh clone and prepares the portfolio walkthrough.
+
+## Day 10 · 31 December 2026
+
+- Reproduced setup in a clean clone. The standard-library run passed 49 tests with two optional skips. A fresh service environment passed all 51 after retrying the optional installation. Verified seven CLI cases, repeatable HTML and SQLite output, all three benchmark sizes and a clean working tree. [Day 10 evidence](../docs/EVIDENCE.md#day-10-verification)
+- Updated the README and prepared the [90-second demo](../docs/DEMO.md) with hosted results and CV wording. The ten-day portfolio scope is complete.
+- Production use would require independent workflow and policy control, verified scanner provenance and coverage, and enforcement through required checks. No production deployment or new live scan is claimed.
