@@ -44,6 +44,29 @@ def decision_counts(db=DB):
         """))
 
 
+def finding_history(db, key):
+    """Look up one finding_key in import order within the demo scope."""
+    # Blockers repeat candidate rows. An absent row describes the baseline only.
+    with closing(sqlite3.connect(db)) as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute("""
+            WITH sections(name) AS (VALUES ('new'), ('existing'), ('no_longer_reported'))
+            SELECT r.id, r.label, r.created, json_extract(r.body, '$.decision') AS decision,
+                   s.name AS status,
+                   CASE WHEN s.name != 'no_longer_reported'
+                        THEN json_extract(f.value, '$.version') END AS version,
+                   CASE WHEN s.name != 'no_longer_reported'
+                        THEN json_extract(f.value, '$.severity') END AS severity
+            FROM runs AS r, sections AS s, json_each(r.body, '$.' || s.name) AS f
+            WHERE json_extract(f.value, '$.target') = ?
+              AND json_extract(f.value, '$.ecosystem') = ?
+              AND json_extract(f.value, '$.package') = ?
+              AND json_extract(f.value, '$.advisory') = ?
+            ORDER BY r.id
+        """, key)
+        return [dict(row) for row in rows]
+
+
 def sample_runs(db):
     main = load_report(SAMPLES / "main.json")
     for label, name in (("Proposed change", "pull-request"), ("After update", "after-fix")):
