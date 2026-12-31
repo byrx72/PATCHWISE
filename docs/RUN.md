@@ -8,16 +8,23 @@ Start with [the Trivy guide](TRIVY.md) for the offline npm example, optional rea
 
 ## Day 4 · SQLite
 
-Run the dashboard twice. From a Python interactive prompt in the project root, use the following steps. The first check should still return 2. The working copy is a live preview and is excluded from stored examples.
+Run `python dashboard.py` twice. With the bundled fixtures, the first import into an empty database creates two rows. The second keeps their IDs and timestamps. The working copy stays out of the database.
+
+Try these queries at a Python prompt in the repository root. They use SQLite's JSON functions to read the existing results.
 
 ```python
-import sqlite3
-db = sqlite3.connect("reports/history.sqlite3")
-print(db.execute("SELECT count(*) FROM runs").fetchone())
-print(db.execute("SELECT id, label, created FROM runs ORDER BY id").fetchall())
-db.close()
-exit()
+from dashboard import DB, decision_counts, finding_history, history
+
+print(decision_counts(DB))  # {'BLOCK': 1, 'PASS': 1}
+print([(run["id"], run["label"], run["created"]) for run in history(DB)])
+key = ("api/requirements.txt", "pip", "demo-calendar", "DEMO-001")
+for row in finding_history(DB, key):
+    print(row["id"], row["label"], row["status"], row["version"], row["severity"])
 ```
+
+Both examples report `DEMO-001` at version 1.0 and MEDIUM severity. A lookup for `("web/package-lock.json", "npm", "demo-tickets", "DEMO-002")` returns one HIGH observation. Each example compares against main, which never contained that advisory. Its omission from the updated example supplies no evidence of a fix.
+
+The key uses target, ecosystem, package and advisory in that order. An explicit `no_longer_reported` row has no candidate version or severity. An identity missing on both sides contributes no row. The two queries cover the entire archive in this single demo scope. The dashboard shows the 20 most recent saved comparisons. New labels or changed results can add rows.
 
 ## Day 6 · Optional service
 
