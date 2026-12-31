@@ -8,7 +8,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 2 | Configurable gate and priority | [30 tests passed on Windows and Ubuntu](#day-02-verification). HIGH → CRITICAL passed by default and blocked under the strict policy. |
 | 3 | Local Trivy integration and coverage checks | [Real pip demo and 38 passing tests](#day-03-verification) |
 | 4 | Row count before and after rerun | [Two rows after each import, one PASS and one BLOCK](#day-04-verification) |
-| 5 | Dashboard screenshot and UX change | Pending |
+| 5 | Dashboard screenshot and UX change | [Ranked preview, keyboard checks and screenshots](#day-05-verification) |
 | 6 | Health response and endpoint check | Pending |
 | 7 | Container status or documented blocker | Pending |
 | 8 | Red and green runs from one PR | Pending |
@@ -69,6 +69,17 @@ Dashboard generation, benchmark and Compose configuration ran locally. No hosted
 | Compare full history and recent results | Both archive queries included 21 test runs. The page query returned the newest 20. |
 
 The SQL reads the existing JSON bodies so earlier fingerprints stay valid. It scans a small, single-scope archive. Import order does not establish revision chronology. An omitted finding alone cannot verify remediation.
+
+## Day 05 verification
+
+31 December 2026 on Windows. All 47 tests passed with `python -m unittest discover -s tests -v`. The [desktop](dashboard.png) and [phone-width](dashboard-mobile.png) captures show the generated HTML with fictional data.
+
+- The working copy passed with one open MEDIUM warning for `DEMO-001`. Version 1.0 changed to 0.9. The proposed change ranked the unique HIGH blocker ahead of that warning. The corrected example passed.
+- Compared preview decisions with the CLI for both PASS cases (0), BLOCK (1) and invalid native input (2). Successful comparisons retained the five default JSON fields. Errors used stderr alone.
+- Tested missing, malformed and mismatched candidates, invalid shared inputs, escaped markup, policy changes and absent rows. The error preview contained no PASS badge, metrics or table.
+- Headless Chrome showed no page overflow at 320, 390, 640, 768, 825, 1024 and 1280 pixels. At 320 pixels, Tab reached the tables, Enter expanded the policy and saved example, and ArrowRight scrolled the focused preview by 40 pixels. The saved table scrolled too.
+
+The static preview requires a rebuild. Saved results do not include historical policy settings or prior severity. These local checks used fictional reports. No new scanner, hosted CI, API or Docker run was performed.
 
 ## Implementation notes
 

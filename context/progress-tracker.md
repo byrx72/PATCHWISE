@@ -36,3 +36,10 @@ After each session record the change, tests, remaining limitations and next task
 - Added SQLite queries for decision totals and finding history. The four identity fields stay fixed while version and severity can change. Explicitly absent findings have no candidate values. The original run fingerprints and stored JSON remain intact.
 - Verified two imports produced two rows with matching IDs and timestamps, one PASS and one BLOCK. The full archive queries returned all 21 test runs while recent history returned 20. SQLite integrity check returned `ok`. All 41 local tests passed on Windows. [Day 04 evidence](../docs/EVIDENCE.md#day-04-verification)
 - The database covers one fictional scope. Run IDs record import order. Missing rows do not establish a fix. Day 05 uses the history alongside a separate working-copy preview.
+
+## Day 05 · 31 December 2026
+
+- Added a ranked, policy-aware preview with version and severity changes, warnings, blocking reasons and separate absent findings. Saved examples expand independently. Failed previews show ERROR without counts.
+- All 47 local tests passed on Python 3.14.2. Verified CLI exits 0, 1 and 2, five-field JSON for valid reports, escaping, seven Chrome widths and keyboard scrolling. [Day 05 evidence and screenshots](../docs/EVIDENCE.md#day-05-verification)
+- Static HTML needs a rebuild after edits. Historical results lack policy snapshots. No hosted checks, new scanner run, API startup or Docker build was verified during Days 04–05.
+- Day 06 will exercise the optional FastAPI service, add a startup smoke test and compare the API responses with dashboard history.
