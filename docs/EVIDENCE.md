@@ -11,7 +11,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 5 | Dashboard screenshot and UX change | [Ranked preview, keyboard checks and screenshots](#day-05-verification) |
 | 6 | Health response and endpoint check | [49 tests passed with the optional service](#day-06-verification) |
 | 7 | Container status or documented blocker | [Healthy container, host parity and shutdown verified](#day-07-verification) |
-| 8 | Red and green runs from one PR | Pending |
+| 8 | Red and green runs from one PR | [PR #1 blocked, corrected and merged](#day-08-verification) |
 | 9 | Benchmark table, machine and limitations | Pending |
 | 10 | Fresh clone result and demo link | Pending |
 
@@ -110,6 +110,19 @@ The startup tests bind ephemeral loopback ports and use temporary databases. Hea
 
 The container has disposable storage and no authentication. The image tag and dependency ranges can resolve differently on a future build. No live scanner or hosted workflow ran as part of these checks.
 
+## Day 08 verification
+
+[Pull request #1](https://github.com/byrx72/PATCHWISE/pull/1) changed only `demo/candidate.json`. Both entries below are GitHub Actions **pull_request** runs on the same PR, separate from the push runs.
+
+| Candidate revision | Local CLI | Hosted tests | Hosted demo-policy |
+| --- | --- | --- | --- |
+| [83840f4](https://github.com/byrx72/PATCHWISE/commit/83840f4133759d6941e37d2a62015b6cb9fa508f) | BLOCK (1) | Passed | [Failed at the comparison step](https://github.com/byrx72/PATCHWISE/actions/runs/52932340627) |
+| [21adf34](https://github.com/byrx72/PATCHWISE/commit/21adf348f34d14639ff49aaa252fa3d8b2bda0bf) | PASS (0) | Passed | [Passed](https://github.com/byrx72/PATCHWISE/actions/runs/52932445786) |
+
+The tests accept valid reports that block. The policy job propagates the release decision. Two repeated HIGH rows became one new blocker, `DEMO-002`. The corrected report omitted that advisory and kept the existing MEDIUM warning. The final diff updates `demo-calendar` from 0.9 to 1.0. The PR merged as [8520d99](https://github.com/byrx72/PATCHWISE/commit/8520d997c08ead9b814cc9cf4820a70b81154a8d) after both checks passed.
+
+Locally, the first revision passed 47 tests with two optional skips. The second passed 49 with the service dependencies installed. Both generated the dashboard. The hosted exercise used editable synthetic fixtures. It demonstrates the job result without establishing scan authenticity or a required merge rule.
+
 ## Implementation notes
 
 Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02 added the engine, policy files and severity-change example to the allowlist. New image fixtures need an explicit entry in `.dockerignore`.
@@ -118,4 +131,4 @@ Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02
 
 The CLI and hosted workflow accept fictional fixtures, and the optional Trivy importer consumes existing JSON. The input formats do not establish scanner identity, scan coverage or which commits were scanned. Trusted report generation and an independently controlled policy would be needed for production use.
 
-GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. The optional service and Docker checks were verified locally on Days 06 and 07. The hosted two-commit PR exercise remains planned for Day 08.
+GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. The optional service and Docker checks were verified locally on Days 06 and 07. The hosted PR exercise completed on Day 08.

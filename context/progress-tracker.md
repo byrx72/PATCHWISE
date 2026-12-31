@@ -55,3 +55,8 @@ After each session record the change, tests, remaining limitations and next task
 - Built and ran the local Compose service. Verified health, UID 10001, loopback-only port 8000, all 20 packaged files, SQLite integrity, HTTP responses and six host versus container CLI results. Both saved runs survived a restart. Removed the service and network and verified the port closed. [Day 07 evidence](../docs/EVIDENCE.md#day-07-verification)
 - Repeated discovery with 49 passing tests in the virtual environment and 47 passing plus two optional skips in the standard-library environment. No new scanner or hosted CI run was used for these checks.
 - Container history is disposable. The base image and package versions remain unlocked. Day 08 is the two-commit GitHub Actions PR exercise. Ask before publishing or pushing.
+
+## Day 08 · 31 December 2026
+
+- [PR #1](https://github.com/byrx72/PATCHWISE/pull/1) changed only the demo candidate. The first PR run passed tests and failed demo-policy. Both jobs passed on the corrected commit. Merged as `8520d99`. [Run links and local checks](../docs/EVIDENCE.md#day-08-verification)
+- The fixture now uses version 1.0. No branch protection was changed. A production check would need trusted inputs and required status checks. Day 09 measures comparison cost and reviews those trust boundaries.

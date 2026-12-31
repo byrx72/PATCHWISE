@@ -52,12 +52,14 @@ For a **non-empty** repository, clone it into a fresh directory first. Create a 
 
 ## Day 8 · Show a failed check and a fix
 
-Begin on a clean, up-to-date main branch. The file demo/candidate.json starts with fictional version 0.9. The final example uses 1.0, so a meaningful difference remains in your PR after the fix.
+[PR #1 and both check results](EVIDENCE.md#day-08-verification) record the original exercise. It started with fictional version 0.9 and merged version 1.0. Current main already contains the corrected report.
+
+To repeat the exercise, begin on a clean, up-to-date main branch. Choose an unused branch name. After copying the corrected fixture in the second step, change only the fictional calendar version in `demo/candidate.json` to 1.1 so a visible diff remains. The advisory identity and MEDIUM severity stay the same.
 
 ```sh
 git switch main
 git pull --ff-only
-git switch -c demo/dependency-review
+git switch -c demo/repeat-review
 ```
 
 Copy **only** the fictional input. PowerShell and Fedora use different commands. Pick one column.
@@ -72,10 +74,10 @@ First run the **introduce** command. Run the Check candidate task and expect BLO
 ```sh
 git add demo/candidate.json
 git commit -m "demo: show a new high severity finding"
-git push -u origin demo/dependency-review
+git push -u origin demo/repeat-review
 ```
 
-Open GitHub → **Pull requests → New pull request**. Set base to main and compare to demo/dependency-review. Create the PR. Wait for the two checks. Tests should pass while demo-policy fails. Save the link or screenshot before making the fix. Both push and pull_request events can start runs.
+Open GitHub → **Pull requests → New pull request**. Set base to main and compare to demo/repeat-review. Create the PR. Wait for the two checks. Tests should pass while demo-policy fails. Save the link or screenshot before making the fix. Both push and pull_request events can start runs.
 
 Now run the **apply fix** command from the table. Expect PASS locally. Push to the same branch.
 
