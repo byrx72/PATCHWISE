@@ -12,7 +12,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 6 | Health response and endpoint check | [49 tests passed with the optional service](#day-06-verification) |
 | 7 | Container status or documented blocker | [Healthy container, host parity and shutdown verified](#day-07-verification) |
 | 8 | Red and green runs from one PR | [PR #1 blocked, corrected and merged](#day-08-verification) |
-| 9 | Benchmark table, machine and limitations | Pending |
+| 9 | Benchmark table, machine and limitations | [Profile, 30-sample timings and input checks](#day-09-verification) |
 | 10 | Fresh clone result and demo link | Pending |
 
 ## Day 01 verification
@@ -122,6 +122,24 @@ The container has disposable storage and no authentication. The image tag and de
 The tests accept valid reports that block. The policy job propagates the release decision. Two repeated HIGH rows became one new blocker, `DEMO-002`. The corrected report omitted that advisory and kept the existing MEDIUM warning. The final diff updates `demo-calendar` from 0.9 to 1.0. The PR merged as [8520d99](https://github.com/byrx72/PATCHWISE/commit/8520d997c08ead9b814cc9cf4820a70b81154a8d) after both checks passed.
 
 Locally, the first revision passed 47 tests with two optional skips. The second passed 49 with the service dependencies installed. Both generated the dashboard. The hosted exercise used editable synthetic fixtures. It demonstrates the job result without establishing scan authenticity or a required merge rule.
+
+## Day 09 verification
+
+Windows 11 x64, Intel Core i7-1255U (10 cores, 12 logical processors), CPython 3.14.2. Ran `python benchmark.py` before and after the [comparison change](https://github.com/byrx72/PATCHWISE/commit/56a7362) on the same computer. Each cell is in milliseconds. Each size used one correctness warm-up and 30 timed comparisons per revision. P95 is the 29th sorted sample.
+
+| Unique candidate findings | Before median | Before p95 | After median | After p95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.1009 | 0.1801 | 0.0913 | 0.1255 |
+| 500 | 0.5302 | 1.0078 | 0.3743 | 0.3981 |
+| 2,000 | 2.1450 | 2.9685 | 1.5689 | 2.5302 |
+
+**What was timed.** `benchmark.py` uses ordered synthetic HIGH rows. Half the candidate identities exist in the baseline. The measurement includes classification, policy evaluation, sorting by identity and assembling the five-field result. It excludes disk access, JSON parsing, normalization, optional ranking, scanner execution and HTTP. These single-machine samples vary with load and do not predict production latency.
+
+**Why change the record type.** A separate `python -m cProfile -s tottime benchmark.py` run at `8520d99` attributed 64 ms to 80,600 finding initializations, compared with 3 ms in all calls to `sorted`. The engine now uses a named tuple for the five attributes and reuses each row lookup. The [ordering rules](ALGORITHM.md#4-rank-the-review-queue) remain unchanged. Expected dictionary work is linear in the input size. Sorting up to u unique keys can cost O(u log u) on unordered data. Optional ranking adds another sort. The ordered fixture makes sorting unusually cheap.
+
+**Regression checks.** All 51 tests passed locally with API dependencies. Against the merged Day 08 code, all 25 single-identity transitions under each of two policies matched in JSON and summary. Six CLI cases across three output modes matched stdout, stderr and exits byte for byte. A report of exactly 1,000,000 bytes passed and one extra byte returned ERROR.
+
+**Trust review.** Three malformed fictional scans with matching digests previously passed because the JSON reader accepted nonstandard numbers in unused metadata. All now return ERROR (2). Reviewed the [workflow and coverage assumptions](../SECURITY.md#trust-review-for-the-demo-workflow), including the separate target inventory and digest checks. At review time none of the 59 tracked paths matched Git ignore rules. Checks for private directories, databases, keys, common token patterns and embedded URL credentials found no matches. This was a limited tracked-file review, with no live scan or audit of prior Git history.
 
 ## Implementation notes
 

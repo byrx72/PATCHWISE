@@ -60,3 +60,9 @@ After each session record the change, tests, remaining limitations and next task
 
 - [PR #1](https://github.com/byrx72/PATCHWISE/pull/1) changed only the demo candidate. The first PR run passed tests and failed demo-policy. Both jobs passed on the corrected commit. Merged as `8520d99`. [Run links and local checks](../docs/EVIDENCE.md#day-08-verification)
 - The fixture now uses version 1.0. No branch protection was changed. A production check would need trusted inputs and required status checks. Day 09 measures comparison cost and reviews those trust boundaries.
+
+## Day 09 · 31 December 2026
+
+- Profiled before optimizing. Switched the finding record to a named tuple and reused dictionary lookups. The local 2,000-finding median went from 2.1450 to 1.5689 ms across 30 samples per version. [Full table and limitations](../docs/EVIDENCE.md#day-09-verification)
+- Verified 50 transition cases and 18 CLI comparisons against the merged Day 08 code. Added regression tests for the byte limit and malformed scan metadata. All 51 tests passed with the optional dependencies.
+- Reviewed tracked files, policy trust and scan coverage. The demo still relies on editable inputs. Day 10 checks a fresh clone and prepares the portfolio walkthrough.

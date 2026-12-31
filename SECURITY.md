@@ -22,3 +22,16 @@ The optional web service exposes read-only sample data. Keep it on localhost. Bo
 Keep raw scans, coverage documents, binaries and database caches under ignored `reports/`. The optional demo scans only generated manifest directories. It checks scanner exits and uses a prepared local database. Never install the demo dependencies.
 
 The [coverage checks](docs/TRIVY.md) compare file digests, expected targets and declared scan settings. An attacker able to replace both the evidence and reports can falsify them. Use a trusted runner for enforcement. Treat advisory links and fixed versions as untrusted suggestions. The importer never follows links or runs report content.
+
+## Trust review for the demo workflow
+
+The [two PR results](docs/EVIDENCE.md#day-08-verification) establish what the checked-out code decided about a fictional input. The workflow grants read-only contents access and disables checkout credential persistence. The branch can still change the workflow, gate, policy and both reports together. A successful check alone cannot establish the origin of those inputs.
+
+For a release decision, the trusted environment would need to control these inputs independently of the proposed change.
+
+1. Select reviewed workflow, gate and policy revisions. Restrict who can change the required check. Run untrusted code without privileged credentials.
+2. Resolve the intended baseline and candidate commit IDs. Generate both reports in isolated jobs with the same scanner, database, profile, filters and ignore rules.
+3. Derive expected dependency targets from an independently reviewed inventory. Require completion and verify the provenance of the reports and coverage evidence before comparison. Examine target additions or removals separately.
+4. Keep report bodies and local caches out of source control. Review the staged diff in addition to ignore rules. Restrict the dashboard to localhost.
+
+The native parser and Trivy importer share the same bounded JSON reader. Duplicate fields, invalid UTF-8 and nonstandard number tokens (`NaN`, `Infinity`, `-Infinity`) return ERROR even in otherwise unused metadata. The input limit is 1,000,000 bytes per file.
