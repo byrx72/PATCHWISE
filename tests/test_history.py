@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from dashboard import SAMPLES, decision_counts, finding_history, history, sample_runs, save
+from dashboard import SAMPLES, decision_counts, finding_history, history, run_count, sample_runs, save
 from gate import KEY_FIELDS, compare, finding_key, load_report, normalize
 
 
@@ -43,5 +43,6 @@ class HistoryTests(unittest.TestCase):
         for number in range(21):
             save(self.db, str(number), compare(base, base))
         self.assertEqual(len(history(self.db)), 20)
+        self.assertEqual(run_count(self.db), 21)
         self.assertEqual(decision_counts(self.db), {"PASS": 21})
         self.assertEqual(len(finding_history(self.db, next(iter(base[1])))), 21)

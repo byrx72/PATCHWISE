@@ -43,3 +43,9 @@ After each session record the change, tests, remaining limitations and next task
 - All 47 local tests passed on Python 3.14.2. Verified CLI exits 0, 1 and 2, five-field JSON for valid reports, escaping, seven Chrome widths and keyboard scrolling. [Day 05 evidence and screenshots](../docs/EVIDENCE.md#day-05-verification)
 - Static HTML needs a rebuild after edits. Historical results lack policy snapshots. No hosted checks, new scanner run, API startup or Docker build was verified during Days 04–05.
 - Day 06 will exercise the optional FastAPI service, add a startup smoke test and compare the API responses with dashboard history.
+
+## Day 06 · 31 December 2026
+
+- Added isolated FastAPI startup tests using a real Uvicorn server, temporary storage and loopback HTTP. Health counts the full archive. With 21 saved runs the history endpoint still returns the latest 20.
+- All 49 tests passed in the Windows service environment. Without optional packages, 47 passed and two skipped. Verified two saved examples, matching SQLite JSON and dashboard HTML, HTTP 405 on POST and clean host shutdown. [Day 06 evidence](../docs/EVIDENCE.md#day-06-verification)
+- Health does not describe release safety. The unauthenticated API is for local fictional data. Day 07 compares the container with this host baseline.

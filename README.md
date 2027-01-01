@@ -17,6 +17,10 @@ The first comparison deliberately returns **BLOCK (1)**. Two identical HIGH rows
 
 The [dashboard](docs/dashboard.png) shows the policy, ranked findings and version changes for `demo/candidate.json`. Expand the two saved examples to review past decisions. The preview stays out of [SQLite history](docs/RUN.md#day-4--sqlite). Rebuild after editing a fixture. Open `reports/index.html` manually if needed. VS Code also provides test and dashboard tasks under **Terminal → Run Task**.
 
+## Optional local service
+
+Follow the [FastAPI setup](docs/RUN.md#day-6--optional-service) or [Docker Compose check](docs/RUN.md#day-7--docker) to serve the demo on `127.0.0.1:8000`. The health route counts all saved comparisons. `/api/runs` returns the newest 20. Only the dashboard shows the working copy. The two HTTP smoke tests run when FastAPI and Uvicorn are installed.
+
 ## Compare policies
 
 ```sh

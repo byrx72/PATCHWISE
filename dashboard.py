@@ -39,6 +39,12 @@ def history(db=DB):
                 for i, name, date, body in rows]
 
 
+def run_count(db=DB):
+    """Count saved comparisons without loading the recent results or their bodies."""
+    with closing(sqlite3.connect(db)) as con:
+        return con.execute("SELECT count(*) FROM runs").fetchone()[0]
+
+
 def decision_counts(db=DB):
     """Count the full archive, independent of the recent history display limit."""
     with closing(sqlite3.connect(db)) as con:
@@ -228,16 +234,17 @@ def current_runs(db=DB, candidate=None):
     return [preview, *saved]
 
 
-def build():
-    OUT.mkdir(exist_ok=True)
-    page = OUT / "index.html"
+def build(db=None):
+    db = DB if db is None else Path(db)
+    db.parent.mkdir(exist_ok=True)
+    page = db.parent / "index.html"
     try:
-        sample_runs(DB)
+        sample_runs(db)
     except (OSError, ValueError, RecursionError):
         # Replace any earlier PASS even if a shared input prevented sample import.
         page.write_text(render([dict(id="preview", result={"decision": "ERROR"})]), encoding="utf-8")
         raise
-    page.write_text(render(current_runs(DB)), encoding="utf-8")
+    page.write_text(render(current_runs(db)), encoding="utf-8")
     return page
 
 

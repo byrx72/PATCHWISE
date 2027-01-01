@@ -9,7 +9,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 3 | Local Trivy integration and coverage checks | [Real pip demo and 38 passing tests](#day-03-verification) |
 | 4 | Row count before and after rerun | [Two rows after each import, one PASS and one BLOCK](#day-04-verification) |
 | 5 | Dashboard screenshot and UX change | [Ranked preview, keyboard checks and screenshots](#day-05-verification) |
-| 6 | Health response and endpoint check | Pending |
+| 6 | Health response and endpoint check | [49 tests passed with the optional service](#day-06-verification) |
 | 7 | Container status or documented blocker | Pending |
 | 8 | Red and green runs from one PR | Pending |
 | 9 | Benchmark table, machine and limitations | Pending |
@@ -81,6 +81,20 @@ The SQL reads the existing JSON bodies so earlier fingerprints stay valid. It sc
 
 The static preview requires a rebuild. Saved results do not include historical policy settings or prior severity. These local checks used fictional reports. No new scanner, hosted CI, API or Docker run was performed.
 
+## Day 06 verification
+
+31 December 2026 on Windows, starting from `67facc5`. The optional project environment used Python 3.14.2, FastAPI 0.170.8 and Uvicorn 0.58.0. See the [service commands](RUN.md#day-6--optional-service).
+
+| Local check | Observed result |
+| --- | --- |
+| Full discovery | All 49 tests passed in the virtual environment. The standard-library interpreter passed 47 and skipped the two optional HTTP tests. |
+| Startup on `127.0.0.1:8000` | `GET /health` returned HTTP 200 and `{"status":"ok","runs":2}`. The docs page and OpenAPI schema returned 200. |
+| History and preview | `GET /api/runs` matched SQLite exactly. After update passed and Proposed change blocked. The HTML matched the generated page, including the separate working-copy PASS. |
+| Read-only behavior | `POST /api/runs` returned 405. The subsequent history response was unchanged. The host server shut down before Compose started. |
+| Count boundary | With 21 stored comparisons, health counted 21 and the recent history endpoint returned the newest 20. |
+
+The startup tests bind ephemeral loopback ports and use temporary databases. Health measures the service and archive, independent of the working-copy release decision.
+
 ## Implementation notes
 
 Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02 added the engine, policy files and severity-change example to the allowlist. New image fixtures need an explicit entry in `.dockerignore`.
@@ -89,4 +103,4 @@ Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02
 
 The CLI and hosted workflow accept fictional fixtures, and the optional Trivy importer consumes existing JSON. The input formats do not establish scanner identity, scan coverage or which commits were scanned. Trusted report generation and an independently controlled policy would be needed for production use.
 
-GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. Docker Engine was unavailable, so the image build and health check remain planned for Day 07. The optional API runtime and red/green PR exercise remain planned for Days 06 and 08.
+GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. Docker Engine was unavailable, so the image build and health check remain planned for Day 07. The hosted two-commit PR exercise remains planned for Day 08.

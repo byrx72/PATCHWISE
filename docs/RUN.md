@@ -43,6 +43,7 @@ Choose one platform. Internet access is needed for dependency installation. Thes
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_api.py" -v
 .\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
@@ -51,10 +52,20 @@ py -3 -m venv .venv
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests -p "test_api.py" -v
 .venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the dashboard](http://127.0.0.1:8000/), [health](http://127.0.0.1:8000/health), [history](http://127.0.0.1:8000/api/runs) and [API docs](http://127.0.0.1:8000/docs). Expect two stored examples. The dashboard additionally shows the current candidate. For the VS Code API task, first select the .venv interpreter.
+Open [the dashboard](http://127.0.0.1:8000/), [health](http://127.0.0.1:8000/health), [history](http://127.0.0.1:8000/api/runs) and [API docs](http://127.0.0.1:8000/docs). For the VS Code API task, first select the .venv interpreter.
+
+| Request | Expected result with the bundled data |
+| --- | --- |
+| `GET /health` | `{"status":"ok","runs":2}` on a fresh database. The count covers all saved runs. |
+| `GET /api/runs` | Up to 20 saved runs, newest first. After update passes and Proposed change blocks. |
+| `GET /` | The same saved examples and a fresh preview of the working copy. A preview error does not change history. |
+| `POST /api/runs` | HTTP 405. The service offers no write route. |
+
+The smoke tests start Uvicorn on an available loopback port with temporary SQLite and HTML files. They compare the JSON to SQLite and the served page to the generated file, then stop the server. With only the standard library, test discovery skips these two tests. No extra HTTP test client is required.
 
 ## Day 7 · Docker
 
