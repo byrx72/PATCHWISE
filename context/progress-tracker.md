@@ -49,3 +49,9 @@ After each session record the change, tests, remaining limitations and next task
 - Added isolated FastAPI startup tests using a real Uvicorn server, temporary storage and loopback HTTP. Health counts the full archive. With 21 saved runs the history endpoint still returns the latest 20.
 - All 49 tests passed in the Windows service environment. Without optional packages, 47 passed and two skipped. Verified two saved examples, matching SQLite JSON and dashboard HTML, HTTP 405 on POST and clean host shutdown. [Day 06 evidence](../docs/EVIDENCE.md#day-06-verification)
 - Health does not describe release safety. The unauthenticated API is for local fictional data. Day 07 compares the container with this host baseline.
+
+## Day 07 · 31 December 2026
+
+- Built and ran the local Compose service. Verified health, UID 10001, loopback-only port 8000, all 20 packaged files, SQLite integrity, HTTP responses and six host versus container CLI results. Both saved runs survived a restart. Removed the service and network and verified the port closed. [Day 07 evidence](../docs/EVIDENCE.md#day-07-verification)
+- Repeated discovery with 49 passing tests in the virtual environment and 47 passing plus two optional skips in the standard-library environment. No new scanner or hosted CI run was used for these checks.
+- Container history is disposable. The base image and package versions remain unlocked. Day 08 is the two-commit GitHub Actions PR exercise. Ask before publishing or pushing.

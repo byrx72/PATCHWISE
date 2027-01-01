@@ -69,14 +69,25 @@ The smoke tests start Uvicorn on an available loopback port with temporary SQLit
 
 ## Day 7 · Docker
 
-Stop the local server first. With Docker Engine and Compose available, run these lines separately. Wait for the service to become healthy before opening the links above. The container holds its own disposable copy of the examples and database. Rebuild after changing inputs.
+Stop the host server first. Start Docker Engine and use Compose with a separate project name for this check. The build needs access to the base image and Python packages unless already cached. Rebuild after changing inputs.
 
 ```sh
-docker compose config
-docker compose up --build -d
-docker compose ps
-docker compose logs dashboard
-docker compose down
+docker compose -p patchwise-verify config --quiet
+docker compose -p patchwise-verify up --build -d --wait --wait-timeout 100 dashboard
+docker compose -p patchwise-verify ps
+docker compose -p patchwise-verify port dashboard 8000
+docker compose -p patchwise-verify exec -T dashboard id -u
+docker compose -p patchwise-verify exec -T dashboard find /app -type f
+docker compose -p patchwise-verify exec -T dashboard python gate.py examples/main.json demo/candidate.json
+```
+
+Expect a healthy service, `127.0.0.1:8000`, UID `10001` and PASS for the bundled candidate. Compare the file list to the 20 named inputs in `.dockerignore` plus the generated `reports/index.html` and `reports/history.sqlite3`. Check the same HTTP routes as Day 6. The container creates its own database, so creation timestamps can differ from the host.
+
+Shut down this project after the checks, including after a failed start. Removing the container discards its database. The final command should list no containers.
+
+```sh
+docker compose -p patchwise-verify down
+docker compose -p patchwise-verify ps -a
 ```
 
 If Docker is unavailable, use the local service and document the missing container verification. Do not claim a deployment. This is a local demo without authentication. Keep it off the public internet. Dependency ranges and the base image are not locked for a reproducible production release.

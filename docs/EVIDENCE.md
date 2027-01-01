@@ -10,7 +10,7 @@ Keep secrets, personal details and raw private reports out of the portfolio.
 | 4 | Row count before and after rerun | [Two rows after each import, one PASS and one BLOCK](#day-04-verification) |
 | 5 | Dashboard screenshot and UX change | [Ranked preview, keyboard checks and screenshots](#day-05-verification) |
 | 6 | Health response and endpoint check | [49 tests passed with the optional service](#day-06-verification) |
-| 7 | Container status or documented blocker | Pending |
+| 7 | Container status or documented blocker | [Healthy container, host parity and shutdown verified](#day-07-verification) |
 | 8 | Red and green runs from one PR | Pending |
 | 9 | Benchmark table, machine and limitations | Pending |
 | 10 | Fresh clone result and demo link | Pending |
@@ -95,6 +95,21 @@ The static preview requires a rebuild. Saved results do not include historical p
 
 The startup tests bind ephemeral loopback ports and use temporary databases. Health measures the service and archive, independent of the working-copy release decision.
 
+## Day 07 verification
+
+31 December 2026. Built and ran the [Compose service](RUN.md#day-7--docker) in project `patchwise-verify` with Docker Engine 29.8.2 and Compose v5.6.0. The Linux image used Python 3.12.16, SQLite 3.46.1 and the same FastAPI and Uvicorn versions as the Windows host.
+
+| Local container check | Observed result |
+| --- | --- |
+| Compose and port | Configuration validated. The service became healthy. Compose and the host listener both showed only `127.0.0.1:8000`. |
+| Identity and permissions | PID 1 and the verification process ran as UID 10001. The reports directory was writable and the policy file was read-only to this user. |
+| Runtime files | All 20 named files matched host bytes. The only extra files under `/app` were the generated HTML and SQLite database. Integrity check returned `ok`. |
+| HTTP results | Health reported two runs. Saved JSON matched the host except for creation timestamps. The page matched a host render using the container timestamps. POST returned 405 with history unchanged. |
+| CLI results | Compared stdout, stderr and exit codes after newline normalization. Working copy and after-fix passed (0). Proposed change, fictional Trivy import and strict severity increase blocked (1). Trivy input used as native data returned ERROR (2). |
+| Restart and cleanup | The service became healthy again with both rows and timestamps intact. Compose removed its container and network. No listener remained on port 8000. Docker Desktop was stopped again. |
+
+The container has disposable storage and no authentication. The image tag and dependency ranges can resolve differently on a future build. No live scanner or hosted workflow ran as part of these checks.
+
 ## Implementation notes
 
 Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02 added the engine, policy files and severity-change example to the allowlist. New image fixtures need an explicit entry in `.dockerignore`.
@@ -103,4 +118,4 @@ Day 01 added a Git-root check and tightened the Docker context allowlist. Day 02
 
 The CLI and hosted workflow accept fictional fixtures, and the optional Trivy importer consumes existing JSON. The input formats do not establish scanner identity, scan coverage or which commits were scanned. Trusted report generation and an independently controlled policy would be needed for production use.
 
-GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. Docker Engine was unavailable, so the image build and health check remain planned for Day 07. The hosted two-commit PR exercise remains planned for Day 08.
+GitHub reported `byrx72/PATCHWISE` as public, `main` as unprotected and no active rules for `main`. The Day 01 private visibility target is therefore open. No repository settings or remote branches were changed. The optional service and Docker checks were verified locally on Days 06 and 07. The hosted two-commit PR exercise remains planned for Day 08.
